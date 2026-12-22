@@ -16,7 +16,7 @@ const SOURCE_URL    = process.env.SOURCE_URL    || 'https://domain.com/bl/list.t
 const CORS_PROXY    = process.env.CORS_PROXY    || 'https://domain.com/proxy/proxy.php';
 const STALE_MINUTES = parseInt(process.env.STALE_MINUTES || '8', 10);
 const AUTO_REFRESH  = parseInt(process.env.AUTO_REFRESH  || '10', 10);
-const CACHE_FILE    = process.env.CACHE_FILE    || path.join(__dirname, '.cache_state.json');
+const CACHE_FILE    = path.join(__dirname, '.cache_state.json');
 
 // ============================================
 // BROWSER-LIKE HEADERS (anti-blocking)
@@ -141,11 +141,6 @@ function loadCache() {
 
 function saveCache(cache) {
     try {
-        // Pastikan direktori ada
-        const dir = path.dirname(CACHE_FILE);
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
         fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2));
     } catch (e) {
         console.error('Cache write failed:', e.message);
@@ -303,23 +298,6 @@ app.get('/api/data', async (req, res) => {
     }
 });
 
-// ============================================
-// DEBUG: /api/cache
-// ============================================
-app.get('/api/cache', (req, res) => {
-    res.json({
-        cacheFile: CACHE_FILE,
-        exists: fs.existsSync(CACHE_FILE),
-        writable: (() => {
-            try {
-                fs.accessSync(path.dirname(CACHE_FILE), fs.constants.W_OK);
-                return true;
-            } catch { return false; }
-        })(),
-        content: loadCache(),
-    });
-});
-
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -333,5 +311,4 @@ app.listen(PORT, () => {
     console.log(`CORS_PROXY = ${CORS_PROXY}`);
     console.log(`STALE_MINUTES = ${STALE_MINUTES}`);
     console.log(`AUTO_REFRESH = ${AUTO_REFRESH}`);
-    console.log(`CACHE_FILE = ${CACHE_FILE}`);
 });
